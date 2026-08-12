@@ -74,14 +74,25 @@ class SPC_Admin {
 		);
 		wp_enqueue_script( 'spc-taxonomy' );
 
+		$taxonomy_data = array();
+		foreach ( $post_taxonomies as $taxonomy ) {
+			$taxonomy_data[ $taxonomy->name ] = array(
+				'name'     => $taxonomy->name,
+				'title'    => $taxonomy->labels->singular_name,
+				'primary'  => $this->get_primary_term( $taxonomy->name ),
+				'restBase' => $taxonomy->rest_base,
+				'terms'    => array_map(
+					array( $this, 'get_terms_for_js' ),
+					get_terms( $taxonomy->name )
+				),
+			);
+		}
+
 		wp_localize_script(
 			'spc-taxonomy',
 			'spcData',
 			array(
-				'taxonomies' => array_map(
-					array( $this, 'get_taxonomies_for_js' ),
-					$post_taxonomies
-				),
+				'taxonomies' => $taxonomy_data,
 			)
 		);
 	}
@@ -207,25 +218,6 @@ class SPC_Admin {
 	 */
 	public function get_current_post_id() {
 		return (int) filter_input( INPUT_GET, 'post', FILTER_SANITIZE_NUMBER_INT );
-	}
-
-	/**
-	 * Get taxonomy data for JS in array.
-	 *
-	 * @param WP_Taxonomy $taxonomy - WP Taxonomy object.
-	 * @return array
-	 */
-	public function get_taxonomies_for_js( $taxonomy ) {
-		return array(
-			'name'     => $taxonomy->name,
-			'title'    => $taxonomy->labels->singular_name,
-			'primary'  => $this->get_primary_term( $taxonomy->name ),
-			'restBase' => $taxonomy->rest_base,
-			'terms'    => array_map(
-				array( $this, 'get_terms_for_js' ),
-				get_terms( $taxonomy->name )
-			),
-		);
 	}
 
 	/**
